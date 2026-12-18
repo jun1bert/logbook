@@ -1,0 +1,1693 @@
+
+/* =========================================================
+   NVSU eLab Electronic Logbook System
+   Public Kiosk — Institutional Split-Screen
+   ========================================================= */
+
+/* 01. Design Tokens */
+
+:root {
+    --color-primary: #0D300A;
+    --color-secondary: #19630E;
+    --color-accent: #FFDE21;
+    --color-background: #F6F8F9;
+
+    --color-text: #0F172A;
+    --color-muted: #64748B;
+    --color-border: #DDE5ED;
+    --color-surface: #FFFFFF;
+    --color-soft-green: #EAF2E8;
+
+    --kiosk-radius: 24px;
+    --kiosk-transition: 180ms;
+}
+
+/* 02. Global Styles */
+
+[x-cloak] {
+    display: none !important;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body.elab-kiosk {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: 'Figtree', 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.elab-kiosk button,
+.elab-kiosk input,
+.elab-kiosk textarea {
+    font-family: inherit;
+}
+
+.elab-kiosk button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.elab-kiosk :focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 3px;
+}
+
+.elab-kiosk ::selection {
+    color: var(--color-primary);
+    background: var(--color-accent);
+}
+
+.kiosk-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+/* 03. Header */
+
+.kiosk-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 80px;
+padding: 12px 32px;
+    color: white;
+    background: linear-gradient(
+        110deg,
+        var(--color-primary),
+        var(--color-secondary)
+    );
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+
+.kiosk-brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.kiosk-brand-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    color: var(--color-accent);
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 16px;
+}
+
+.kiosk-brand-name {
+    color: white;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -.7px;
+    line-height: 1.3;
+}
+
+.kiosk-brand-subtitle {
+    margin-top: 3px;
+    color: #BCD5B9;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+}
+
+.kiosk-header-right {
+    text-align: right;
+}
+
+.kiosk-location {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    color: var(--color-accent);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.kiosk-clock {
+    margin-top: 2px;
+    color: white;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -.7px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.kiosk-date {
+    margin-top: 4px;
+    color: #C7DEC4;
+    font-size: 11px;
+}
+
+/* 04. Main Layout */
+
+.kiosk-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    background-color: var(--color-background);
+    background-image: radial-gradient(
+        rgba(25, 99, 14, .07) .8px,
+        transparent .8px
+    );
+    background-size: 22px 22px;
+}
+
+.kiosk-selection {
+    --picker-card: #fbfcfc;
+}
+
+.kiosk-selection .kiosk-header,
+.kiosk-selection .kiosk-footer {
+    padding-inline: clamp(20px, 3vw, 48px);
+    color: white;
+}
+
+.kiosk-selection .kiosk-header {
+    border-bottom: 4px solid var(--color-accent);
+}
+
+.kiosk-selection .kiosk-brand-logo {
+    width: clamp(48px, 5vw, 68px);
+    height: auto;
+    aspect-ratio: 1;
+    background: transparent;
+    border: 0;
+}
+
+.kiosk-selection .kiosk-brand-logo img {
+    width: 100%;
+    height: 100%;
+}
+
+.kiosk-selection .kiosk-brand-name {
+    font-size: clamp(20px, 2.4vw, 31px);
+}
+
+.kiosk-selection .kiosk-brand-subtitle {
+    color: var(--color-soft-green);
+    font-size: clamp(9px, 1.1vw, 14px);
+}
+
+.kiosk-picker-clock {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.kiosk-picker-clock svg {
+    flex-shrink: 0;
+}
+
+.kiosk-picker-main {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: clamp(24px, 3vw, 48px) clamp(18px, 4vw, 64px) clamp(40px, 5vw, 76px);
+    background: linear-gradient(120deg, #eaf3f5, #f7fafb 42%, #e7f0f1);
+}
+
+.kiosk-picker-background {
+    position: absolute;
+    z-index: -2;
+    top: 0;
+    right: 0;
+    width: min(72%, 1100px);
+    height: 100%;
+    object-fit: cover;
+    object-position: 52% center;
+    opacity: .42;
+    mask-image: linear-gradient(to right, transparent 4%, #000 62%);
+}
+
+.kiosk-picker-main::before,
+.kiosk-picker-main::after {
+    position: absolute;
+    z-index: -1;
+    width: min(46vw, 720px);
+    height: clamp(110px, 15vw, 235px);
+    content: '';
+    pointer-events: none;
+}
+
+.kiosk-picker-main::before {
+    top: 0;
+    left: 0;
+    background: radial-gradient(
+        ellipse at top left,
+        color-mix(in srgb, var(--color-secondary) 58%, transparent),
+        color-mix(in srgb, var(--color-secondary) 17%, transparent) 55%,
+        transparent 75%
+    );
+    border-radius: 0 0 95% 0;
+}
+
+.kiosk-picker-main::after {
+    right: -3%;
+    bottom: -18%;
+    transform: rotate(-13deg);
+    border-top: 8px solid var(--color-accent);
+    border-radius: 85% 0 0 0;
+    background: linear-gradient(105deg, var(--color-secondary), var(--color-primary));
+    box-shadow:
+        0 -18px 0 color-mix(in srgb, var(--color-secondary) 24%, transparent),
+        0 -36px 0 color-mix(in srgb, var(--color-secondary) 12%, transparent);
+}
+
+.kiosk-picker {
+    width: min(100%, 1340px);
+    text-align: center;
+}
+
+.kiosk-picker-heading-icon {
+    display: grid;
+    width: clamp(62px, 6vw, 90px);
+    aspect-ratio: 1;
+    margin: 0 auto 6px;
+    place-items: center;
+    color: var(--color-secondary);
+    background: var(--color-soft-green);
+    border-radius: 24%;
+}
+
+.kiosk-picker .kiosk-title {
+    color: var(--color-primary);
+    font-size: clamp(34px, 4vw, 56px);
+    font-weight: 800;
+    letter-spacing: -.035em;
+}
+
+.kiosk-picker .kiosk-description {
+    max-width: 44ch;
+    margin: 8px auto 0;
+    font-size: clamp(15px, 1.45vw, 21px);
+}
+
+.kiosk-picker .kiosk-description::after {
+    display: block;
+    width: 72px;
+    height: 5px;
+    margin: 18px auto 0;
+    background: var(--color-secondary);
+    border-radius: 99px;
+    content: '';
+}
+
+.kiosk-picker-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(16px, 1.6vw, 26px);
+    margin: clamp(22px, 2.5vw, 36px) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.kiosk-picker-list > li {
+    flex: 0 1 calc((100% - 52px) / 3);
+    min-width: 0;
+    max-width: 440px;
+}
+
+.kiosk-picker-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    color: var(--color-primary);
+    text-decoration: none;
+    background: var(--picker-card);
+    border: 3px solid white;
+    border-radius: clamp(20px, 2vw, 32px);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--color-primary) 17%, transparent);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.kiosk-picker-link:hover,
+.kiosk-picker-link:focus-visible {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+.kiosk-picker-card-art {
+    position: relative;
+    display: grid;
+    min-height: clamp(155px, 15vw, 248px);
+    padding-bottom: 24px;
+    overflow: hidden;
+    place-items: center;
+    color: white;
+    background:
+        radial-gradient(circle at 96% 8%, #ffffff23 0 11%, #ffffff18 11% 20%, #ffffff0e 20% 29%, transparent 29%),
+        radial-gradient(ellipse at 0 100%, color-mix(in srgb, var(--color-secondary) 65%, white), transparent 38%),
+        linear-gradient(155deg, var(--color-secondary), var(--color-primary) 80%);
+}
+
+.kiosk-picker-card-art svg {
+    width: clamp(70px, 8vw, 116px);
+    height: auto;
+}
+
+.kiosk-picker-card-art::after {
+    position: absolute;
+    top: 82%;
+    left: -8%;
+    width: 124%;
+    height: 100%;
+    transform: rotate(-10deg);
+    background: var(--picker-card);
+    border-top: clamp(6px, .9vw, 13px) solid var(--color-accent);
+    border-radius: 58% 44% 0 0 / 36% 21% 0 0;
+    content: '';
+}
+
+.kiosk-picker-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0 clamp(14px, 2vw, 30px) clamp(16px, 2vw, 25px);
+    overflow-wrap: anywhere;
+}
+
+.kiosk-picker-card-body strong {
+    font-size: clamp(26px, 3vw, 42px);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+}
+
+.kiosk-picker-card-body small {
+    color: var(--color-muted);
+    font-size: clamp(14px, 1.35vw, 19px);
+    line-height: 1.4;
+}
+
+.kiosk-picker-action {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    width: min(100%, 310px);
+    min-height: 48px;
+    margin: auto auto 0;
+    padding: 10px 18px;
+    color: white;
+    background: linear-gradient(110deg, var(--color-secondary), var(--color-primary));
+    border-radius: 999px;
+    font-size: clamp(15px, 1.35vw, 19px);
+    font-weight: 700;
+}
+
+.kiosk-picker-card-body > :nth-last-child(2) {
+    margin-bottom: 12px;
+}
+
+.kiosk-picker-link:hover .kiosk-picker-action {
+    background: var(--color-secondary);
+}
+
+.kiosk-picker-empty {
+    width: fit-content;
+    margin: 24px auto 0;
+    padding: 14px 20px;
+    background: var(--picker-card);
+    border-radius: 12px;
+}
+
+@media (max-width: 900px) {
+    .kiosk-picker-list > li {
+        flex-basis: calc((100% - 26px) / 2);
+    }
+}
+
+@media (max-width: 560px) {
+    .kiosk-picker-list > li {
+        flex-basis: 100%;
+    }
+
+    .kiosk-picker-clock {
+        display: none;
+    }
+
+    .kiosk-picker-background {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kiosk-picker-link {
+        transition: none;
+    }
+
+    .kiosk-picker-link:hover,
+    .kiosk-picker-link:focus-visible {
+        transform: none;
+    }
+}
+
+.kiosk-workspace {
+    display: grid;
+    grid-template-columns:
+        minmax(0, .95fr)
+        minmax(0, 1.05fr);
+    width: 100%;
+    max-width: 1200px;
+    min-height: 620px;
+    overflow: hidden;
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--kiosk-radius);
+    box-shadow:
+        0 20px 60px rgba(13, 48, 10, .07),
+        0 3px 12px rgba(13, 48, 10, .03);
+}
+
+/* 05. Institutional Information Panel */
+
+.kiosk-information {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding: 36px 42px;
+    color: white;
+    background: linear-gradient(
+        150deg,
+        #174B11 0%,
+        #0D300A 55%,
+        #082307 100%
+    );
+}
+
+.kiosk-information::before,
+.kiosk-information::after {
+    position: absolute;
+    z-index: -1;
+    content: '';
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.kiosk-information::before {
+    top: -150px;
+    right: -150px;
+    width: 420px;
+    height: 420px;
+    border: 1px solid rgba(255, 255, 255, .08);
+}
+
+.kiosk-information::after {
+    bottom: -190px;
+    left: -150px;
+    width: 420px;
+    height: 420px;
+    background: rgba(255, 255, 255, .025);
+}
+
+.kiosk-university {
+    color: var(--color-accent);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.7px;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.kiosk-illustration {
+    width: 100%;
+    max-width: 300px;
+    margin: 16px auto;
+}
+
+.kiosk-illustration svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.kiosk-information-title {
+    margin: 0;
+    color: white;
+    font-size: clamp(30px, 3vw, 42px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -1.4px;
+}
+
+.kiosk-information-description {
+    margin: 14px 0 0;
+    color: #BDD5BA;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.kiosk-instructions {
+    display: grid;
+    gap: 17px;
+    margin-top: 26px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+}
+
+.kiosk-instruction {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.kiosk-instruction-number {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    color: var(--color-accent);
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background var(--kiosk-transition);
+}
+
+.kiosk-instruction.current
+.kiosk-instruction-number {
+    color: var(--color-primary);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.kiosk-instruction-title {
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.kiosk-instruction-description {
+    margin-top: 2px;
+    color: #ABC6A8;
+    font-size: 11px;
+}
+
+/* 06. Interaction Panel */
+
+.kiosk-interaction {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 40px 48px;
+    background: white;
+}
+
+.kiosk-screen {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.kiosk-screen-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 26px;
+    color: var(--color-secondary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.kiosk-status-dot {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    background: var(--color-secondary);
+    border-radius: 50%;
+}
+
+.kiosk-status-dot::after {
+    position: absolute;
+    inset: -4px;
+    content: '';
+    border: 1px solid var(--color-secondary);
+    border-radius: 50%;
+    animation: status-pulse 2s infinite;
+}
+
+@keyframes status-pulse {
+    0% {
+        transform: scale(.8);
+        opacity: .8;
+    }
+
+    100% {
+        transform: scale(1.7);
+        opacity: 0;
+    }
+}
+
+/* 07. Scanner Illustration */
+
+.kiosk-scanner {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 25px;
+    overflow: hidden;
+    color: var(--color-secondary);
+    background: var(--color-soft-green);
+    border: 1px solid #D9E8D6;
+    border-radius: 28px;
+}
+
+.kiosk-scanner svg {
+    position: relative;
+    z-index: 1;
+}
+
+.kiosk-scan-line {
+    position: absolute;
+    z-index: 2;
+    top: 22%;
+    left: 15%;
+    width: 70%;
+    height: 2px;
+    background: var(--color-secondary);
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(25, 99, 14, .35);
+    animation: scanner-move 2.8s ease-in-out infinite;
+}
+
+@keyframes scanner-move {
+    0%, 100% {
+        top: 22%;
+        opacity: .4;
+    }
+
+    50% {
+        top: 77%;
+        opacity: .9;
+    }
+}
+
+/* 08. Typography */
+
+.kiosk-title {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -1px;
+    text-align: center;
+}
+
+.kiosk-description {
+    max-width: 400px;
+    margin: 12px auto 26px;
+    color: var(--color-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.kiosk-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 24px 0;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.kiosk-divider::before,
+.kiosk-divider::after {
+    flex: 1;
+    height: 1px;
+    content: '';
+    background: #E2E8F0;
+}
+
+/* 09. Form Controls */
+
+.kiosk-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.kiosk-input-group {
+    position: relative;
+}
+
+.kiosk-input-icon {
+    position: absolute;
+    top: 50%;
+    left: 17px;
+    display: flex;
+    align-items: center;
+    color: #789075;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.kiosk-input {
+    display: block;
+    width: 100%;
+    min-height: 58px;
+    padding: 14px 16px;
+    color: var(--color-text);
+    background: #F8FAF8;
+    border: 1px solid #CBD5E1;
+    border-radius: 12px;
+    font-size: 17px;
+    transition:
+        border-color var(--kiosk-transition),
+        box-shadow var(--kiosk-transition);
+}
+
+.kiosk-input-group .kiosk-input {
+    padding-left: 49px;
+}
+
+.kiosk-input:focus {
+    outline: none;
+    background: white;
+    border-color: var(--color-secondary);
+    box-shadow: 0 0 0 4px rgba(25, 99, 14, .09);
+}
+
+.kiosk-input::placeholder {
+    color: #94A3B8;
+    font-size: 15px;
+}
+
+textarea.kiosk-input {
+    min-height: 95px;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.kiosk-help {
+    margin: 12px 0 0;
+    color: var(--color-muted);
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.kiosk-privacy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 23px;
+    padding-top: 18px;
+    color: #64748B;
+    border-top: 1px solid #EDF1F4;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.kiosk-privacy svg {
+    flex-shrink: 0;
+}
+
+/* 10. Buttons */
+
+.kiosk-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 54px;
+    padding: 14px 18px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background var(--kiosk-transition),
+        border-color var(--kiosk-transition),
+        transform var(--kiosk-transition);
+}
+
+.kiosk-btn-primary {
+    color: white;
+    background: var(--color-secondary);
+    border-color: var(--color-secondary);
+}
+
+.kiosk-btn-primary:hover:not(:disabled) {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.kiosk-btn-secondary {
+    color: #475569;
+    background: white;
+    border-color: var(--color-border);
+}
+
+.kiosk-btn-secondary:hover {
+    color: var(--color-primary);
+    background: #F4F8F3;
+    border-color: #B9CDB6;
+}
+
+.kiosk-btn:active:not(:disabled) {
+    transform: scale(.985);
+}
+
+.kiosk-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.kiosk-button-spacing {
+    margin-top: 16px;
+}
+
+.kiosk-button-group {
+    display: grid;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* 11. Student Information */
+
+.kiosk-student {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 22px 0;
+    padding: 18px;
+    background: #F3F8F2;
+    border: 1px solid #DCE8D9;
+    border-radius: 16px;
+}
+
+.kiosk-student-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    color: white;
+    background: var(--color-secondary);
+    border-radius: 14px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.kiosk-student-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.kiosk-student-label {
+    color: var(--color-secondary);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.kiosk-student-name {
+    margin-top: 3px;
+    color: var(--color-primary);
+    font-size: 18px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.kiosk-student-info {
+    margin-top: 3px;
+    color: var(--color-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* 12. Purpose Selection */
+
+.kiosk-purpose-grid {
+    display: grid;
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.kiosk-purpose {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-height: 100px;
+    padding: 18px;
+    color: var(--color-primary);
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background var(--kiosk-transition),
+        border-color var(--kiosk-transition),
+        transform var(--kiosk-transition);
+}
+
+.kiosk-purpose:hover {
+    background: #F2F8F1;
+    border-color: var(--color-secondary);
+    transform: translateY(-2px);
+}
+
+.kiosk-purpose-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    color: var(--color-secondary);
+    background: var(--color-soft-green);
+    border-radius: 14px;
+}
+
+.kiosk-purpose-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.kiosk-purpose-title {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.kiosk-purpose-description {
+    margin-top: 4px;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.kiosk-purpose-arrow {
+    flex-shrink: 0;
+    color: var(--color-secondary);
+}
+
+/* 13. Concern Selection */
+
+.kiosk-concern-list {
+    display: grid;
+    gap: 9px;
+    margin: 20px 0;
+}
+
+.kiosk-concern {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 49px;
+    padding: 12px 15px;
+    color: #334155;
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background var(--kiosk-transition),
+        border-color var(--kiosk-transition);
+}
+
+.kiosk-concern:hover {
+    background: #F7FAF6;
+    border-color: #B8CDB5;
+}
+
+.kiosk-concern.selected {
+    color: var(--color-primary);
+    background: #F0F7EE;
+    border-color: var(--color-secondary);
+}
+
+.kiosk-concern input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--color-secondary);
+}
+
+.kiosk-concern-details {
+    margin-bottom: 16px;
+}
+
+/* 14. Error Messages */
+
+.kiosk-error {
+    margin-top: 12px;
+    padding: 12px 14px;
+    color: #991B1B;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* 15. Success Screen */
+
+.kiosk-success-icon {
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 28px;
+    color: var(--color-secondary);
+    background: #E5F4E1;
+    border: 1px solid #D1E9CC;
+    border-radius: 50%;
+    animation: success-appear .35s ease-out;
+}
+
+@keyframes success-appear {
+    from {
+        transform: scale(.8);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.kiosk-success-summary {
+    display: grid;
+    gap: 10px;
+    margin: 25px 0;
+    padding: 18px;
+    background: #F5F9F4;
+    border: 1px solid #DCE8D9;
+    border-radius: 14px;
+}
+
+.kiosk-summary-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.kiosk-summary-label {
+    color: var(--color-muted);
+}
+
+.kiosk-summary-value {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.kiosk-countdown {
+    margin: 22px 0 12px;
+    color: var(--color-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.kiosk-countdown strong {
+    color: var(--color-secondary);
+}
+
+.kiosk-progress {
+    height: 6px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    background: #E6EFE4;
+    border-radius: 10px;
+}
+
+.kiosk-progress-bar {
+    height: 100%;
+    background: var(--color-secondary);
+    border-radius: 10px;
+    transition: width .4s linear;
+}
+
+/* 16. Session Timeout */
+
+.kiosk-session-note {
+    margin-top: 18px;
+    color: var(--color-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+/* 17. Footer */
+
+.kiosk-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 45px;
+    padding: 12px 40px;
+    color: #C8DEC5;
+    background: var(--color-primary);
+    font-size: 11px;
+}
+
+.kiosk-footer strong {
+    color: var(--color-accent);
+    font-weight: 500;
+}
+
+/* 18. Responsive — Smaller Desktops */
+
+@media (max-width: 1100px) {
+    .kiosk-information {
+        padding: 30px;
+    }
+
+    .kiosk-interaction {
+        padding: 32px;
+    }
+
+    .kiosk-workspace {
+        min-height: 590px;
+    }
+
+    .kiosk-illustration {
+        max-width: 250px;
+    }
+}
+
+/* 19. Responsive — Tablets */
+
+@media (max-width: 850px) {
+    .kiosk-header {
+        padding: 16px 24px;
+    }
+
+    .kiosk-main {
+        padding: 24px;
+    }
+
+    .kiosk-workspace {
+        grid-template-columns: 1fr;
+        max-width: 650px;
+        min-height: auto;
+    }
+
+    .kiosk-information {
+        padding: 28px;
+    }
+
+    .kiosk-information-title {
+        font-size: 30px;
+    }
+
+    .kiosk-illustration,
+    .kiosk-instructions {
+        display: none;
+    }
+
+    .kiosk-interaction {
+        min-height: 520px;
+        padding: 32px;
+    }
+
+    .kiosk-footer {
+        padding: 12px 24px;
+    }
+}
+
+/* 20. Responsive — Mobile */
+
+@media (max-width: 540px) {
+    .kiosk-header {
+        min-height: 78px;
+        padding: 12px 16px;
+        gap: 12px;
+    }
+
+    .kiosk-brand {
+        gap: 10px;
+    }
+
+    .kiosk-brand-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+    }
+
+    .kiosk-brand-name {
+        font-size: 19px;
+    }
+
+    .kiosk-brand-subtitle {
+        font-size: 7px;
+        letter-spacing: .8px;
+    }
+
+    .kiosk-location {
+        font-size: 11px;
+    }
+
+    .kiosk-clock {
+        font-size: 19px;
+    }
+
+    .kiosk-date {
+        display: none;
+    }
+
+    .kiosk-main {
+        padding: 14px;
+    }
+
+    .kiosk-workspace {
+        border-radius: 18px;
+    }
+
+    .kiosk-information {
+        padding: 22px;
+    }
+
+    .kiosk-university {
+        font-size: 8px;
+    }
+
+    .kiosk-information-title {
+        margin-top: 10px;
+        font-size: 26px;
+    }
+
+    .kiosk-information-description {
+        font-size: 12px;
+    }
+
+    .kiosk-interaction {
+        min-height: 460px;
+        padding: 24px 20px;
+    }
+
+    .kiosk-title {
+        font-size: 26px;
+    }
+
+    .kiosk-description {
+        font-size: 13px;
+    }
+
+    .kiosk-scanner {
+        width: 84px;
+        height: 84px;
+        border-radius: 22px;
+    }
+
+    .kiosk-purpose {
+        min-height: 85px;
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .kiosk-purpose-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .kiosk-purpose-title {
+        font-size: 15px;
+    }
+
+    .kiosk-purpose-description {
+        font-size: 11px;
+    }
+
+    .kiosk-footer {
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px;
+        text-align: center;
+        font-size: 10px;
+    }
+}
+
+/* 21. Compact Desktop Screens */
+
+@media (min-width: 851px) and (max-height: 800px) {
+    .kiosk-header {
+        min-height: 78px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .kiosk-main {
+        padding: 20px 28px;
+    }
+
+    .kiosk-workspace {
+        min-height: 540px;
+    }
+
+    .kiosk-information {
+        padding: 26px 32px;
+    }
+
+    .kiosk-illustration {
+        max-width: 220px;
+        margin: 10px auto;
+    }
+
+    .kiosk-instructions {
+        gap: 12px;
+        margin-top: 18px;
+        padding-top: 18px;
+    }
+
+    .kiosk-interaction {
+        padding: 28px 36px;
+    }
+
+    .kiosk-screen-status {
+        margin-bottom: 18px;
+    }
+
+    .kiosk-scanner {
+        width: 86px;
+        height: 86px;
+        margin-bottom: 18px;
+    }
+
+    .kiosk-concern-list {
+        gap: 6px;
+        margin: 14px 0;
+    }
+
+    .kiosk-concern {
+        min-height: 43px;
+        padding: 9px 12px;
+    }
+}
+
+/* 22. Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .elab-kiosk *,
+    .elab-kiosk *::before,
+    .elab-kiosk *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* =============================================
+   NVSU eLab — Institutional Branding
+   ============================================= */
+
+.kiosk-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.kiosk-brand-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+
+    overflow: hidden;
+}
+
+.kiosk-brand-logo img {
+    display: block;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    transform: none;
+    user-select: none;
+    pointer-events: none;
+}
+
+.kiosk-brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+}
+
+.kiosk-brand-name {
+    margin: 0;
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+}
+
+.kiosk-brand-subtitle {
+    margin: 0;
+    color: #8DBB91;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+/* Responsive Branding */
+
+@media (max-width: 540px) {
+
+    .kiosk-brand {
+        gap: 10px;
+    }
+
+    .kiosk-brand-logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+    }
+
+    .kiosk-brand-logo img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .kiosk-brand-name {
+        font-size: 17px;
+    }
+
+    .kiosk-brand-subtitle {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+}
+
+.student-verification {
+    width: 100%;
+}
+
+.kiosk-purpose-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 12px;
+}
+
+.kiosk-purpose-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #d5e1d2;
+    border-radius: 14px;
+    background: #fff;
+    color: #174812;
+    cursor: pointer;
+    font-weight: 700;
+    text-align: left;
+}
+
+.kiosk-purpose-card > svg {
+    grid-column: 1 / -1;
+}
+
+.kiosk-purpose-card input {
+    margin: 0;
+    color: #19630e;
+    accent-color: #19630e;
+}
+
+.kiosk-purpose-card:has(:checked) {
+    border-color: #19630e;
+    background: var(--color-soft-green);
+    box-shadow: inset 0 0 0 1px #19630e;
+}
+
+.kiosk-purpose-card:has(:focus-visible) {
+    outline: 2px solid #19630e;
+    outline-offset: 3px;
+}
+
+.kiosk-purpose-card:has(:disabled) {
+    cursor: default;
+}
+
+.kiosk-visit-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #d5e1d2;
+    border-radius: 14px;
+    background: #f4f8f3;
+}
+
+.kiosk-visit-summary-icon {
+    display: grid;
+    flex: 0 0 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--color-soft-green);
+    color: var(--color-secondary);
+}
+
+.kiosk-visit-summary-text {
+    flex: 1;
+    min-width: 0;
+    color: var(--color-primary);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.kiosk-visit-summary-text .kiosk-label {
+    margin-bottom: 2px;
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.kiosk-visit-concern {
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.kiosk-text-action,
+.kiosk-verified-details > summary {
+    min-height: 44px;
+    padding: 8px;
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kiosk-text-action:hover,
+.kiosk-verified-details > summary:hover {
+    text-decoration: underline;
+}
+
+.kiosk-text-action:focus-visible,
+.kiosk-verified-details > summary:focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.kiosk-verified-details {
+    margin-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+
+.kiosk-verified-details > summary {
+    padding-block: 12px;
+}
+
+.kiosk-reset-student {
+    display: block;
+    margin: 0 auto;
+}
+
+.student-info-card {
+    padding: 16px 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #f8fafc;
+    text-align: left;
+}
+
+.student-info-card .kiosk-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.student-info-card dd {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+}
+
+.student-info-card dd:last-child {
+    margin-bottom: 0;
+}
+
+/* End of Kiosk Stylesheet */
